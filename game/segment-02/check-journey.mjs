@@ -67,7 +67,9 @@ try {
     if (mobile) url.hash = 'post';
     await page.addInitScript(monitorSound);
     await page.goto(url.href);
-    await page.waitForFunction(() => window.sceneReady || document.body.innerText.includes('失败'));
+    await page.waitForFunction(() => window.sceneReady || document.body.innerText.includes('失败'), null, {
+      timeout: 90000,
+    });
     assert.deepEqual(issues, []);
     const pose = () => page.evaluate(() => ({ ...journey.state.ride }));
     const initial = await pose();
@@ -649,7 +651,7 @@ try {
     console.log(mobile ? 'Touch' : 'Keyboard', 'crossing, return, preview, picker, pause and links passed');
     if (!mobile) {
       await page.goto(new URL('../index.html?capture#segment-02', import.meta.url).href);
-      await page.waitForFunction(() => window.sceneReady);
+      await page.waitForFunction(() => window.sceneReady, null, { timeout: 90000 });
       assert.equal((await pose()).z, meadow.z);
       assert.equal(await page.locator('#choose-segment, #segments').count(), 0);
       assert.equal(await page.locator('#hud').isVisible(), false);

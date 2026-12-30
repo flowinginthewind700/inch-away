@@ -19,6 +19,7 @@ import { segmentMenu } from './menu.ts';
 import { terrainWindow } from './terrain.ts';
 import { obstacleIndex, sceneryIndex } from './nearby.ts';
 import { runtime, loadFailed } from '../shared/runtime.ts';
+import { loadingProgress } from '../shared/loading.ts';
 import { beetle } from '../shared/beetle.ts';
 import { group, smooth } from '../shared/lib.ts';
 import { woodlandScene } from '../segment-01/src/woodland.ts';
@@ -38,6 +39,8 @@ import { orbitCamera } from '../segment-02/src/orbit.ts';
 
 async function init() {
   const { scene, camera, renderer, el, capture, handheld, maps, mount } = await runtime('一寸远方');
+  const loading = loadingProgress();
+  await loading.nextFrame('铺设林间地形', 49, '正在生成道路与地表');
   const review = !capture && !__LANDSCAPE__ && !__FOURTH__ && !__FIFTH__;
   collectParts(review);
   const sun = sunlight(scene, renderer, capture, handheld);
@@ -53,6 +56,7 @@ async function init() {
     register: detail.register,
   });
   floor.traverse((o) => o.layers.enable(reflectionLayer));
+  await loading.nextFrame('搭建森林与高地', 58, '正在汇集林地、草甸和地标');
 
   // Ten 11-unit verge strips, starting at -12. The cabin and both mailboxes
   // belong to the woodland. Only the sign and the climb belong to the ascent.
@@ -80,6 +84,7 @@ async function init() {
   highlands.traverse((o) => {
     if (!o.layers.isEnabled(2)) o.layers.enable(reflectionLayer);
   });
+  await loading.nextFrame('装配车辆与水面', 68, '正在准备车身、雪面与倒影');
   const updateLakes = glacialLakes(scene, renderer, handheld, maps);
   const car = beetle(scene, maps.brown_mud_02_diff, {
     handheld,
@@ -100,6 +105,7 @@ async function init() {
   // Spray moves with the car and has no static bounding box.
   scene.add(woods.getObjectByName('Tyre spray'));
   const updateFord = snowmelt(fields, car, maps, mirror, true);
+  await loading.nextFrame('接入天气与光影', 78, '正在布置天气、传送门与后处理');
 
   const showGrove = enchantedForest(scene, maps, obstacles, car.surroundings);
   const coast = __COAST__ ? shoreline(scene, car, mirror, obstacles, renderer, camera) : null;
@@ -119,6 +125,7 @@ async function init() {
   const weather = createWeather(scene, renderer, camera, capture, handheld);
   const quality = drivingQuality();
   const render = cinema(renderer, camera, scene, weather.drops, gateway.pulse);
+  await loading.nextFrame('编译场景着色器', 86, '首次打开时，这里可能需要几秒钟');
   // Compile against the same linear offscreen output as the driving pass,
   // before distant meshes leave the render tree. No full-size preview draw.
   const target = new WebGLRenderTarget(1, 1);
@@ -132,6 +139,7 @@ async function init() {
     renderer.setRenderTarget(null);
     target.dispose();
   }
+  await loading.nextFrame('整理沿途坐标', 94, '正在建立远近景索引与选段菜单');
   const models = review
     ? collectModels(scene, { woods, climb, fields, highlands, grove, coast: coast.root, car }, road.itinerary, maps)
     : null;
@@ -264,6 +272,7 @@ async function init() {
     );
   }
 
+  await loading.nextFrame('准备驾驶交互', 96, '正在接入键盘、触控与选段入口');
   const state = controls(el, compose, capture, obstacles, route);
   if (capture || params.has('test')) {
     window.setDirt = car.setDirt;
@@ -300,6 +309,8 @@ async function init() {
       floor,
     };
   }
+  loading.set('绘制第一帧', 98, '正在完成光影与倒影');
+  await loading.nextFrame();
   mount(() => {
     dust.uniforms.scale.value = el.height / 890;
     compose(state);

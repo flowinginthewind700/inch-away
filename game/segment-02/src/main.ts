@@ -9,6 +9,7 @@ import { puddleMirror } from '../../shared/puddle-mirror.ts';
 import { smooth } from './lib.ts';
 import * as T from 'three';
 import { runtime, loadFailed } from '../../shared/runtime.ts';
+import { loadingProgress } from '../../shared/loading.ts';
 import { terrainWindow } from '../../journey/terrain.ts';
 import { glacialLakes, reflectionLayer } from './lakes.ts';
 import { controls } from './controls.ts';
@@ -28,12 +29,15 @@ async function init() {
   const { scene, camera, renderer, el, capture, handheld, maps, mount } = await runtime(
     __THIRD__ ? '一寸远方3' : '一寸远方2',
   );
+  const loading = loadingProgress();
+  await loading.nextFrame('铺设道路与山谷', 49, '正在生成道路与地表');
   const followSun = sunlight(scene, renderer, capture, handheld);
   const detail = terrainWindow();
   const shadow = ground(scene, maps, null, detail.register);
   for (const obj of scene.children) {
     if ('isLight' in obj || obj.name === 'Alpine floor') obj.layers.enable(reflectionLayer);
   }
+  await loading.nextFrame('搭建森林和高地', 58, '正在汇集邮局、树林与雪山');
   const obstacles = [];
   postOffice(scene, maps, obstacles);
   treelineForest(scene, maps, obstacles);
@@ -46,6 +50,7 @@ async function init() {
   highlands.traverse((o) => {
     if (!o.layers.isEnabled(2)) o.layers.enable(reflectionLayer);
   });
+  await loading.nextFrame('装配车辆与湖水', 69, '正在准备车身、湖面与倒影');
   const updateLakes = glacialLakes(scene, renderer, handheld, maps);
   const car = beetle(scene, maps.brown_mud_02_diff, {
     handheld,
@@ -56,6 +61,7 @@ async function init() {
   const mirror = puddleMirror(scene, renderer, camera, car, handheld);
   car.setDirt(Number(new URLSearchParams(location.search).get('dirt')));
   const updateWater = water(scene, car, maps, mirror);
+  await loading.nextFrame('编排光影与天气', 80, '正在初始化天空、风雪与后处理');
 
   scene.traverse((o) => {
     if (!('material' in o) || !(o.material instanceof MeshStandardMaterial)) return;
@@ -132,6 +138,7 @@ async function init() {
     return sceneFps(activeSky || open > 0.08, bending || weather.precipitating || wakes || -zPos > 1150);
   }
 
+  await loading.nextFrame('准备驾驶交互', 94, '正在接入键盘、触控与导航');
   const state = controls(el, compose, capture, obstacles, __THIRD__ ? { third: true } : null);
   if (capture || (__THIRD__ && new URLSearchParams(location.search).has('test'))) {
     window.episode = { state, snow, car, renderer, camera, scene, obstacles, lane, laneYaw, height };
@@ -153,6 +160,8 @@ async function init() {
       compose({ custom: true, x, z, yaw, spin, lift, zoom, ride: null });
   }
 
+  loading.set('绘制第一帧', 98, '正在完成光影与倒影');
+  await loading.nextFrame();
   mount(() => compose(state));
 }
 

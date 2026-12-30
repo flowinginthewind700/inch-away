@@ -1,9 +1,14 @@
 import * as T from 'three';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+import { loadingProgress } from './loading.ts';
 
-export async function runtime(title: string) {
+export async function runtime(title: string, options: { cameraFar?: number; background?: number } = {}) {
+  const loading = loadingProgress();
+  loading.set('初始化图形引擎', 4, '正在准备 WebGL 画布');
+  await loading.nextFrame();
+
   const scene = new T.Scene(),
-    camera = new T.PerspectiveCamera(31, innerWidth / innerHeight, 0.125, 1720);
+    camera = new T.PerspectiveCamera(31, innerWidth / innerHeight, 0.125, options.cameraFar ?? 1720);
   const renderer = new T.WebGLRenderer({
     antialias: false,
     preserveDrawingBuffer: true,
@@ -20,23 +25,36 @@ export async function runtime(title: string) {
 
   const maps: Record<string, T.Texture> = {},
     loader = new T.TextureLoader();
+  const entries = Object.entries(window.maps);
+  let loaded = 0;
+  loading.set('读取场景素材', 8, entries.length ? `0 / ${entries.length}` : '无需读取外部贴图');
   await Promise.all(
-    Object.entries(window.maps).map(async ([name, data]) => {
-      if (name === 'autumn_forest_04') {
-        const env = await new RGBELoader().loadAsync(data);
-        env.mapping = T.EquirectangularReflectionMapping;
-        scene.environment = env;
-      } else {
-        const m = await loader.loadAsync(data);
-        if (name.endsWith('diff')) m.colorSpace = T.SRGBColorSpace;
-        m.wrapS = m.wrapT = T.RepeatWrapping;
-        m.anisotropy = 8;
-        maps[name] = m;
+    entries.map(async ([name, data]) => {
+      try {
+        if (name === 'autumn_forest_04') {
+          const env = await new RGBELoader().loadAsync(data);
+          env.mapping = T.EquirectangularReflectionMapping;
+          scene.environment = env;
+        } else {
+          const m = await loader.loadAsync(data);
+          if (name.endsWith('diff')) m.colorSpace = T.SRGBColorSpace;
+          m.wrapS = m.wrapT = T.RepeatWrapping;
+          m.anisotropy = 8;
+          maps[name] = m;
+        }
+      } finally {
+        loaded++;
+        loading.set(
+          '读取场景素材',
+          8 + (loaded / Math.max(entries.length, 1)) * 36,
+          entries.length ? `${loaded} / ${entries.length}` : '场景资源已就绪',
+        );
       }
     }),
   );
   delete window.maps;
-  scene.background = new T.Color(0xcde2f2);
+  scene.background = new T.Color(options.background ?? 0xcde2f2);
+  loading.set('准备搭建场景', 45, '场景资源已加载');
 
   function mount(draw: () => void) {
     function resize() {
@@ -47,7 +65,7 @@ export async function runtime(title: string) {
     }
     resize();
     document.body.append(el);
-    document.querySelector('#loading').remove();
+    loading.complete();
     window.sceneReady = true;
     addEventListener('resize', resize);
   }
@@ -55,6 +73,5 @@ export async function runtime(title: string) {
 }
 
 export function loadFailed(error: unknown) {
-  document.querySelector('#loading').textContent = '载入失败，请使用支持 WebGL 2 的浏览器';
-  console.error(error);
+  loadingProgress().fail(error);
 }

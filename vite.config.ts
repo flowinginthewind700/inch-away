@@ -27,7 +27,6 @@ export default defineConfig({
         if (!html.includes(slots)) throw new Error('驾驶界面的资源插槽已变更，请同步更新网页入口');
         return html
           .replace(/<title>.*?<\/title>/, '<title>一寸远方 · 连续驾驶</title>')
-          .replace('正在载入一寸远方2', '正在载入一寸远方')
           .replace('<head>', '<head><link rel="icon" href="data:,">')
           .replace('</head>', () => '<!-- ' + readFileSync(license, 'utf8') + ' -->\n</head>')
           .replace(slots, () => entry);

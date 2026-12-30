@@ -66,8 +66,7 @@ if (journey) {
           : fifth
             ? '<title>一寸远方 05 · 珠光海岸</title>'
             : '<title>一寸远方 · 从树屋到潮汐灯塔</title>',
-    )
-    .replace('正在载入一寸远方2', '正在载入一寸远方');
+    );
 }
 if (third)
   html = html

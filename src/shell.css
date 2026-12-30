@@ -1,35 +1,59 @@
-/* Loading uses the series artwork, leaving the game canvas untouched. */
+/* The live shell uses the series artwork behind truthful, stage-based progress. */
 #loading {
-  position: fixed;
-  inset: 0;
-  display: grid;
+  place-items: center;
   align-content: center;
-  justify-items: center;
   gap: 20px;
-  color: #fbf1d9;
-  text-align: center;
-  font-size: 14px;
-  letter-spacing: .12em;
-  background: radial-gradient(ellipse at 50% 30%, #325669, #1b2833 68%);
+  padding:
+    max(24px, env(safe-area-inset-top))
+    max(24px, env(safe-area-inset-right))
+    max(24px, env(safe-area-inset-bottom))
+    max(24px, env(safe-area-inset-left));
+  background: #142b34;
+  text-align: left;
 }
-#loading::before {
+#loading .loading-atmosphere {
+  inset: 0;
+  z-index: -2;
+  transform: scale(1.12);
+  filter: blur(20px) saturate(.82);
+  background:
+    url('./cover.jpg') center / cover no-repeat,
+    linear-gradient(180deg, #31515b, #1c3741 48%, #10242c);
+}
+#loading .loading-atmosphere::before,
+#loading .loading-atmosphere::after {
   content: '';
-  width: min(72vw, 60dvh, 400px);
+  display: block;
+  inset: 0;
+  background: linear-gradient(180deg, #07131866, #071318b8 78%, #071318);
+  clip-path: none;
+}
+#loading .loading-atmosphere::after {
+  display: none;
+}
+#loading .loading-art {
+  display: block;
+  width: min(76vw, 54dvh, 400px);
+  min-width: 0;
   aspect-ratio: 1;
-  border-radius: 8%;
-  background: center / cover url('./cover.jpg');
+  border-radius: 8px;
+  border: 1px solid #fff0cc38;
+  background: center / cover url('./cover.jpg') #183b47;
   box-shadow: 0 18px 42px #0e17245c;
 }
-#loading::after {
-  content: '';
-  width: 84px;
-  height: 3px;
-  border-radius: 3px;
-  background: linear-gradient(90deg, #ffffff25 30%, #ffda75, #ffffff25 70%) 0 0 / 300% 100%;
-  animation: loading 1.8s ease infinite;
+#loading .loading-content {
+  width: min(620px, 100%);
 }
-@keyframes loading { to { background-position: 100% 0; } }
-@media (prefers-reduced-motion: reduce) { #loading::after { animation: none; } }
+#loading .loading-kicker,
+#loading .loading-content > h1,
+#loading .loading-subtitle {
+  display: none;
+}
+#loading .loading-progress-wrap {
+  margin-top: 0;
+  background: #071319e6;
+  box-shadow: 0 18px 46px #02070a8a;
+}
 #segments {
   max-height: calc(100dvh - max(14px, env(safe-area-inset-top)) - max(14px, env(safe-area-inset-bottom)));
 }
