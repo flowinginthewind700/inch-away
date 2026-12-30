@@ -1,5 +1,7 @@
 # 一寸远方 · Inch Away
 
+**[在线试玩](https://flowinginthewind700.github.io/inch-away/)**
+
 驾驶小黄车，从林间树屋一路穿过山脊、雪林和奇幻森林，抵达珠光海岸。五段路共用一辆车，支持选段和四座传送门双向通行。
 
 Web、iPhone 和 Android 共用一套用 TypeScript 编写的 Three.js 游戏。Vite 构建网页，Capacitor 将网页与资源放进本地应用包，启动游戏无需连接开发服务器。原有的单文件离线版继续由 esbuild 构建。标签 `baseline-5` 保存重构前的五段版本。
